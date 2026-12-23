@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eight centers, one extra error · Ziwei Tian</title>
+<style>
+*{box-sizing:border-box}body{--ink:#192139;--muted:#4d596d;--violet:#7126b1;--rule:#dfdde9;margin:0;font:16px/1.58 system-ui,sans-serif;color:var(--ink);background:#fcfbff}main{max-width:1110px;margin:auto;padding:0 36px 32px}header,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:22px 0;border-bottom:1px solid var(--rule)}header strong{font-size:1.15rem;letter-spacing:-.03em}small,footer,figcaption{font-size:.84rem;color:var(--muted)}.kicker{font:600 .77rem/1.35 ui-monospace,monospace;letter-spacing:.105em;color:var(--violet);text-transform:uppercase}
+h1{font-size:clamp(2.15rem,5.2vw,4.18rem);line-height:1.04;letter-spacing:-.055em;margin:18px 0 15px}h1 span{color:var(--violet)}.intro{font-size:1.12rem;color:var(--muted);max-width:790px;margin:0 0 28px}article{padding-top:33px}
+.panel{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:40px;border:1px solid var(--rule);border-radius:18px;background:white;padding:26px 32px 24px;box-shadow:0 6px 26px #28134006}figure{margin:0}svg{display:block;width:100%;max-height:440px}figcaption{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;margin:14px 0 0}.blue{color:#12668a}.orange{color:#b34c19}.model,.test,.testing .train{display:none}.active,.testing .test{display:inline}.inner{fill:#12668a}.outer{fill:#ba4f17}.inner,.outer{stroke:white;stroke-width:1.1}.center,.line,.miss{fill:none;stroke:#222d40;stroke-width:1.9}.miss{stroke:#a71a67;stroke-width:2.2}.line{stroke-width:3.2;stroke:#7423b0}fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}legend{padding:0;font-weight:650;margin-bottom:9px;font-size:.91rem}.switch{display:flex;gap:4px;background:#f1eff6;padding:4px;border-radius:10px}label{flex:1;position:relative;text-align:center;cursor:pointer}input{width:1px;height:1px;opacity:0;position:absolute}label span{display:block;padding:8px 0;border-radius:7px;color:var(--muted);font-size:.9rem;font-weight:570}input:checked+span{background:var(--ink);color:white}input:focus-visible+span{outline:3px solid #a36ddd;outline-offset:2px}
+h2{font-size:1.48rem;line-height:1.22;letter-spacing:-.03em;margin:0 0 12px}p{margin:0 0 16px}.controls p,.notes p{font-size:.95rem;color:var(--muted)}.scores{display:flex;gap:28px;border-top:1px solid var(--rule);padding-top:16px;margin-bottom:12px}.scores b{display:block;letter-spacing:-.04em;font-size:1.95rem;font-variant-numeric:tabular-nums}.scores small{display:block}#explain{min-height:4.9em;margin:0}.notes{display:grid;grid-template-columns:1fr 1fr;gap:42px;margin:36px 0 16px}footer{border-top:1px solid var(--rule);border-bottom:0}a{color:var(--violet);text-underline-offset:3px}code{font-size:.85rem}
+@media(max-width:780px){main{padding:0 16px 24px}.panel,.notes{grid-template-columns:1fr;gap:20px}.panel{padding:16px}svg{max-height:340px}.scores{gap:18px}.scores b{font-size:1.6rem}header{padding:14px 0}article{padding-top:22px}.intro{font-size:1rem}.notes{gap:12px}.kicker{font-size:.72rem}#explain{min-height:0}label span{font-size:.82rem}figcaption{gap:6px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Ziwei (Alice) Tian</strong><small>Biostatistics &nbsp; / &nbsp; Statistical learning in R</small></header>
+<article>
+<div class="kicker">A kernel classification experiment</div>
+<h1>Eight centers, <span>one extra error.</span></h1>
+<p class="intro">How much of a curved decision boundary can a small model recover? On two noisy rings, using eight kernel centers instead of 64 changed the test error from 5.25% to 5.50%.</p>
+<section class="panel" aria-label="Interactive comparison">
+<figure>
+<svg viewBox="0 0 500 500" role="img" aria-labelledby="chartTitle">
+<title id="chartTitle">Predicted boundary on two rings with the eight selected centers circled</title>
+<defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0 H0 V50" fill="none" stroke="#e2e4ed" stroke-width="1.35"/></pattern></defs>
+<rect width="500" height="500" rx="14" fill="#f9fafc"/><rect width="500" height="500" rx="14" fill="url(#grid)"/>
+<g class="train">TRAIN_POINTS</g><g class="test">TEST_POINTS</g>
+MODEL_PATHS
+</svg>
+<figcaption><span class="blue">● Inner</span><span class="orange">▲ Outer</span><span id="key">◎ Selected center</span></figcaption>
+</figure>
+<div class="controls">
+<h2 id="method">Import vector machine</h2>
+<p>The purple curve marks a predicted probability of 0.5. Change the number of centers, then switch to the test set to see where predictions went wrong.</p>
+<fieldset><legend>Kernel centers</legend><div class="switch">
+<label><input type="radio" name="count" value="2"><span>2</span></label>
+<label><input type="radio" name="count" value="4"><span>4</span></label>
+<label><input type="radio" name="count" value="8" checked><span>8</span></label>
+<label><input type="radio" name="count" value="16"><span>16</span></label>
+<label><input type="radio" name="count" value="64"><span>All 64</span></label>
+</div></fieldset>
+<fieldset><legend>Show observations</legend><div class="switch">
+<label><input type="radio" name="set" value="train" checked><span>Training · 64</span></label>
+<label><input type="radio" name="set" value="test"><span>Test · 400</span></label>
+</div></fieldset>
+<div aria-live="polite">
+<div class="scores"><div><small>Test errors</small><b id="errors">22</b></div><div><small>Error rate</small><b id="rate">5.50%</b></div><div><small>Brier score</small><b id="brier">0.0722</b></div></div>
+<p id="explain">Eight centers give a closed boundary and one more error than the full model. Every training label still contributes to the fit.</p>
+</div>
+</div>
+</section>
+<section class="notes">
+<div><h2>What I built</h2><p>For my University of Michigan BIOSTAT 615 project, I implemented kernel logistic regression and greedy import vector selection in R. At each step, I refit the model with each candidate center and keep the one with the lowest penalized loss.</p><p>A smaller basis means fewer kernel evaluations per prediction. Selecting those centers can take extra work during training.</p></div>
+<div><h2>How to read the result</h2><p>The error count uses a 0.5 threshold. The Brier score measures the mean squared error of the probabilities themselves. Lower is better for both. Try 16 centers to see why the two measures can move in different directions.</p><p>This is one synthetic draw with seed 615. In ten runs on rings, mean error was 6.425% with the full model and 6.675% with eight centers.</p></div>
+</section>
+</article>
+<footer><span>BIOSTAT 615 · 2022 project · 2026 reproducibility update</span><a href="https://ziweitian.com/">ziweitian.com ↗</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const explanations={
+  2:"Two centers leave much of the outer ring on the wrong side of the boundary.",
+  4:"Four centers capture most of the separation. The remaining mistakes cluster near the boundary.",
+  8:"Eight centers give a closed boundary and one more error than the full model. Every training label still contributes to the fit.",
+  16:"Sixteen centers improve the Brier score over eight but add one classification error. Probability accuracy and thresholded error measure different things.",
+  64:"Full kernel logistic regression uses all 64 training points as centers. It has the lowest Brier score among these fits."
+};
+function render(){
+  const n=document.querySelector('input[name=count]:checked').value;
+  const test=document.querySelector('input[name=set]:checked').value==='test';
+  const chosen=el('m'+n);
+  document.querySelectorAll('.model').forEach(g=>g.classList.toggle('active',g===chosen));
+  document.querySelector('svg').classList.toggle('testing',test);
+  el('key').textContent=test?'◎ Test error':n==='64'?'All points are centers':'◎ Selected center';
+  el('key').style.color=test?'#a71a67':'#192139';
+  el('method').textContent=n==='64'?'Kernel logistic regression':'Import vector machine';
+  el('errors').textContent=chosen.dataset.errors;
+  el('rate').textContent=(Number(chosen.dataset.errors)/4).toFixed(2)+'%';
+  el('brier').textContent=chosen.dataset.brier;
+  el('explain').textContent=explanations[n];
+  el('chartTitle').textContent=n+' centers, '+(test?'test errors circled':'training observations')+', '+chosen.dataset.errors+' errors in 400 test cases';
+}
+document.addEventListener('change',render);
+render();
+</script>
+</body>
+</html>

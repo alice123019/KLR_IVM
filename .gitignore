@@ -1,0 +1,12 @@
+.Rproj.user/
+.Rhistory
+.Ruserdata
+.RData
+.Renviron
+.DS_Store
+*.Rcheck/
+*.tar.gz
+*.pem
+*.key
+/a
+/a.pub
